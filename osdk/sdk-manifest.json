@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-bim-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiBim",
+  "ontologySha256": "8a1828f3eec4c1ec69424bd346530a7b74f4844363dceb57dc9af779ef94f3c2",
+  "ontologyMetadataSha256": "a44f3bc0be3bad77fb9279cdf8f6a25010a2a14502f83b145c44202e0870b911",
+  "sdkTreeSha256": "9a75cb471dff4d76cb5de6d48e1123eff347b945c534cd64696a6cc1d5ebd658",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "733c87504f144f0c35c3ad8ed0d9ff037a8090ee35a8d7f2e5e877fb428f741b"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "d5b95bdfbdf2734ae3954d9d836a25c03288d20e5c5dad6f011d007eae38f6f8"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "f15b6ad9524ca4fcaea26912c4fb9d46ebf4ea4721891675fbe32b07f0e9c43b"
+    },
+    {
+      "path": "sdk/ontology/actions/approveIfcRevision.ts",
+      "sha256": "1f4d2bdc1af36f9eae975745e29eac7ac462c2dec32b55cb510c2fd007a999f2"
+    },
+    {
+      "path": "sdk/ontology/actions/closeReviewSession.ts",
+      "sha256": "a447e4c77ccf08d761383fed278c4fe60f4d36aaf55e2ef6daebdab69a751f43"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveBimAnnotation.ts",
+      "sha256": "87d5b109d82294ff7b51fb5424d178788e1521e3fb1811af5aa1aaa025df3876"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerWorkerDeploy.ts",
+      "sha256": "b057232693ba25aa27e832cf2689b15db72396334c363786c9ff10ce93798a00"
+    },
+    {
+      "path": "sdk/ontology/actions/validateKotobaEntry.ts",
+      "sha256": "b7e17d901aae5c6de6d8f789366128a1df9f67d6cf0b1bfae7a52fc2a1ee4b87"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "45825efecf6353c970494f91b5047845f44145db600fd922c2f8132e6ba97037"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "ef0b18aa45a960dba0e725b3875743e7440f856494150951d93044244fa83105"
+    },
+    {
+      "path": "sdk/ontology/objects/BimAnnotation.ts",
+      "sha256": "18fba7e1280fa0ca40f1632980ad140a387952fd3fceb7dd77a184fbebc2ae60"
+    },
+    {
+      "path": "sdk/ontology/objects/BimProject.ts",
+      "sha256": "4fad1e299814b8e1f168a95c601631b9f9e5c6616723393c3c96eae8611bd733"
+    },
+    {
+      "path": "sdk/ontology/objects/IfcRevision.ts",
+      "sha256": "6060810b9d1c6042135b27a3f1857ec71f77412e7ffe012dc752884d1c002031"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaRegistryEntry.ts",
+      "sha256": "64c29721fa0d3249621b0004bce45706f23f0db89228e743f38a8dab7a7c63ef"
+    },
+    {
+      "path": "sdk/ontology/objects/ReviewSession.ts",
+      "sha256": "4ddbdfc7b528eb678ca1444538957dafcb85b25619caabd3b90aea4c11dd9063"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "4079f88e2b3191c315c5c85219c8da8c275b684b043a0ecc15812612be1126d8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
