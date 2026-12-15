@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-bim
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.bimregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-bim")
+  (:iri-base "https://itonami.cloud/ns/bim-registry#")
+
+  (class :bim-registry/BimProject
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/projectName :bim-registry/didIdentifier :bim-registry/hostDomain :bim-registry/isActive])
+    (:invariant "A BimProjectSForm must declare exactly one didIdentifier and one hostDomain; both must be non-empty strings.")
+    (:meaning "governs"))
+
+  (class :bim-registry/IfcRevision
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/revisionLabel :bim-registry/ifcSchemaVersion :bim-registry/fileSizeBytes :bim-registry/isApproved :bim-registry/uploadedAt])
+    (:invariant "An IfcRevisionSForm must have a valid ifcSchemaVersion matching one of IFC2x3, IFC4, or IFC4x3; fileSizeBytes must be positive.")
+    (:meaning "governs"))
+
+  (class :bim-registry/BimAnnotation
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/annotationText :bim-registry/severityLevel :bim-registry/elementRef :bim-registry/isResolved :bim-registry/createdBy])
+    (:invariant "A BimAnnotationSForm must have severityLevel in range [1,3] and a non-empty elementRef linking to a valid BIM element.")
+    (:meaning "governs"))
+
+  (class :bim-registry/ReviewSession
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/sessionTitle :bim-registry/participantCount :bim-registry/status :bim-registry/startedAt :bim-registry/endedAt])
+    (:invariant "A ReviewSessionSForm must have participantCount >= 1 and status in {open, in-progress, closed}; endedAt must be null when status is open.")
+    (:meaning "governs"))
+
+  (class :bim-registry/KotobaRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/kotobaClassName :bim-registry/pdsRecordId :bim-registry/registryVersion :bim-registry/isValidated :bim-registry/registeredAt])
+    (:invariant "A KotobaRegistryEntrySForm must have a valid pdsRecordId matching the AT Protocol record format and isValidated must be false until validati")
+    (:meaning "governs"))
+
+  (class :bim-registry/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:primary-key :bim-registry/entityId)
+    (:required [:bim-registry/entityId :bim-registry/workerName :bim-registry/deploymentTarget :bim-registry/buildStatus :bim-registry/wasmCompiled :bim-registry/deployedAt])
+    (:invariant "A WorkerDeploymentSForm must have buildStatus in {success, failure, pending}; wasmCompiled must be true only when buildStatus is success.")
+    (:meaning "governs"))
+
+  (relation :bim-registry/projectContainsRevision
+    (:from :bim-registry/BimProject)
+    (:to :bim-registry/IfcRevision)
+    (:foreign-key :bim-registry/entityId))
+
+  (relation :bim-registry/revisionHasAnnotation
+    (:from :bim-registry/IfcRevision)
+    (:to :bim-registry/BimAnnotation)
+    (:foreign-key :bim-registry/entityId))
+
+  (relation :bim-registry/reviewSessionReviewsRevision
+    (:from :bim-registry/ReviewSession)
+    (:to :bim-registry/IfcRevision)
+    (:foreign-key :bim-registry/entityId))
+
+  (relation :bim-registry/kotobaEntryRegistersRevision
+    (:from :bim-registry/KotobaRegistryEntry)
+    (:to :bim-registry/IfcRevision)
+    (:foreign-key :bim-registry/entityId))
+
+  (relation :bim-registry/workerDeploymentServesProject
+    (:from :bim-registry/WorkerDeployment)
+    (:to :bim-registry/BimProject)
+    (:foreign-key :bim-registry/entityId))
+
+  (action :bim-registry/approve-ifc-revision
+    (:target :bim-registry/IfcRevision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an IFC revision as approved after review completion."))
+
+  (action :bim-registry/resolve-bim-annotation
+    (:target :bim-registry/BimAnnotation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an annotation as resolved after the issue has been addressed."))
+
+  (action :bim-registry/close-review-session
+    (:target :bim-registry/ReviewSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Closes an active review session and records the end timestamp."))
+
+  (action :bim-registry/validate-kotoba-entry
+    (:target :bim-registry/KotobaRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs validation checks on a Kotoba registry entry and updates its validated status."))
+
+  (action :bim-registry/trigger-worker-deploy
+    (:target :bim-registry/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new deployment of the appview Worker for a BIM project."))
+
+)
