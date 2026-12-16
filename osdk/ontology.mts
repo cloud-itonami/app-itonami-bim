@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-bim under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objBimProject = defineObject({
   apiName: "BimProject",
   displayName: "BIM Project",
   pluralDisplayName: "BIM Projects",
-  description: "A top-level building information modeling project managed in the Itonami platform.",
+  description: "A building information modeling project tracked through its lifecycle from inception to handover.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     projectName: str(),
-    didIdentifier: str(),
-    hostDomain: str(),
+    siteLocation: str(),
+    ifcSchemaVersion: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,21 +154,23 @@ export const objIfcRevision = defineObject({
   apiName: "IfcRevision",
   displayName: "IFC Revision",
   pluralDisplayName: "IFC Revisions",
-  description: "A specific revision of an IFC (Industry Foundation Classes) model file within a BIM project.",
+  description: "A specific revision of an IFC model file associated with a BIM project.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     revisionLabel: str(),
-    ifcSchemaVersion: str(),
     fileSizeBytes: int(),
-    isApproved: bool(),
+    elementCount: int(),
     uploadedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,21 +180,23 @@ export const objBimAnnotation = defineObject({
   apiName: "BimAnnotation",
   displayName: "BIM Annotation",
   pluralDisplayName: "BIM Annotations",
-  description: "An annotation or mark-up attached to a specific IFC revision for review purposes.",
+  description: "A review annotation placed on a specific IFC element or revision for coordination feedback.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     annotationText: str(),
-    severityLevel: int(),
+    severityLevel: str(),
     elementRef: str(),
     isResolved: bool(),
-    createdBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,7 +206,7 @@ export const objReviewSession = defineObject({
   apiName: "ReviewSession",
   displayName: "Review Session",
   pluralDisplayName: "Review Sessions",
-  description: "A collaborative review session where stakeholders examine IFC revisions and annotations.",
+  description: "A collaborative review session grouping annotations and participants for a BIM revision.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -163,13 +214,16 @@ export const objReviewSession = defineObject({
     entityId: str(),
     sessionTitle: str(),
     participantCount: int(),
-    status: str(),
     startedAt: ts(),
-    endedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    closedAt: ts(),
+    isClosed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +233,24 @@ export const objKotobaRegistryEntry = defineObject({
   apiName: "KotobaRegistryEntry",
   displayName: "Kotoba Registry Entry",
   pluralDisplayName: "Kotoba Registry Entrys",
-  description: "A registry entry linking a Kotoba S-form specification to a BIM artifact on AT PDS records.",
+  description: "A Kotoba S-form registry entry mapping a capability or type to a governed artifact.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    kotobaClassName: str(),
-    pdsRecordId: str(),
-    registryVersion: str(),
-    isValidated: bool(),
+    entryKey: str(),
+    capabilityName: str(),
+    schemaDigest: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,28 +260,31 @@ export const objWorkerDeployment = defineObject({
   apiName: "WorkerDeployment",
   displayName: "Worker Deployment",
   pluralDisplayName: "Worker Deployments",
-  description: "A deployment record for the appview Worker that serves BIM viewer and exporter services.",
+  description: "A deployment record for a Cloudflare Worker serving BIM application endpoints.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     workerName: str(),
-    deploymentTarget: str(),
-    buildStatus: str(),
-    wasmCompiled: bool(),
+    deploymentVersion: str(),
+    wasmDigest: str(),
     deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isHealthy: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProjectContainsRevision = defineLink({
-  apiName: "projectContainsRevision",
+export const linkProjectHasRevision = defineLink({
+  apiName: "projectHasRevision",
   one: {
     object: objBimProject,
     metadata: {
@@ -269,105 +329,132 @@ export const linkRevisionHasAnnotation = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReviewSessionReviewsRevision = defineLink({
-  apiName: "reviewSessionReviewsRevision",
+export const linkAnnotationInSession = defineLink({
+  apiName: "annotationInSession",
   one: {
+    object: objBimAnnotation,
+    metadata: {
+      apiName: "sessionAnnotations",
+      displayName: "sessionAnnotations",
+      pluralDisplayName: "sessionAnnotations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objReviewSession,
     metadata: {
-      apiName: "reviewedRevisions",
-      displayName: "reviewedRevisions",
-      pluralDisplayName: "reviewedRevisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIfcRevision,
-    metadata: {
-      apiName: "reviewSession",
-      displayName: "reviewSession",
-      pluralDisplayName: "reviewSession",
+      apiName: "parentSession",
+      displayName: "parentSession",
+      pluralDisplayName: "parentSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKotobaEntryRegistersRevision = defineLink({
-  apiName: "kotobaEntryRegistersRevision",
+export const linkRevisionHasRegistryEntry = defineLink({
+  apiName: "revisionHasRegistryEntry",
   one: {
+    object: objIfcRevision,
+    metadata: {
+      apiName: "registryEntries",
+      displayName: "registryEntries",
+      pluralDisplayName: "registryEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "registeredRevisions",
-      displayName: "registeredRevisions",
-      pluralDisplayName: "registeredRevisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIfcRevision,
-    metadata: {
-      apiName: "kotobaEntry",
-      displayName: "kotobaEntry",
-      pluralDisplayName: "kotobaEntry",
+      apiName: "parentRevision",
+      displayName: "parentRevision",
+      pluralDisplayName: "parentRevision",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWorkerDeploymentServesProject = defineLink({
-  apiName: "workerDeploymentServesProject",
+export const linkProjectHasDeployment = defineLink({
+  apiName: "projectHasDeployment",
   one: {
+    object: objBimProject,
+    metadata: {
+      apiName: "deployments",
+      displayName: "deployments",
+      pluralDisplayName: "deployments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objWorkerDeployment,
     metadata: {
-      apiName: "servedProjects",
-      displayName: "servedProjects",
-      pluralDisplayName: "servedProjects",
+      apiName: "parentProject",
+      displayName: "parentProject",
+      pluralDisplayName: "parentProject",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "bimRegistryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "bimRegistryGovernedRecords",
+      displayName: "bimRegistryGovernedRecords",
+      pluralDisplayName: "bimRegistryGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBimProject,
     metadata: {
-      apiName: "deployingWorker",
-      displayName: "deployingWorker",
-      pluralDisplayName: "deployingWorker",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "bimRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "bimRegistryDomainItems",
+      displayName: "bimRegistryDomainItems",
+      pluralDisplayName: "bimRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBimProject,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionApproveIfcRevision = defineCreateObjectAction({
   objectType: objIfcRevision,
   apiName: "approve-ifc-revision",
   displayName: "Approve IFC Revision",
-  description: "Marks an IFC revision as approved after review completion.",
+  description: "Approve a revision for downstream use after validation digest matches.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     revisionLabel: reqStr(),
-    ifcSchemaVersion: reqStr(),
     fileSizeBytes: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionResolveBimAnnotation = defineCreateObjectAction({
-  objectType: objBimAnnotation,
-  apiName: "resolve-bim-annotation",
-  displayName: "Resolve BIM Annotation",
-  description: "Marks an annotation as resolved after the issue has been addressed.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    annotationText: reqStr(),
-    severityLevel: reqInt(),
-    elementRef: reqStr(),
+    elementCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +467,13 @@ export const actionCloseReviewSession = defineCreateObjectAction({
   objectType: objReviewSession,
   apiName: "close-review-session",
   displayName: "Close Review Session",
-  description: "Closes an active review session and records the end timestamp.",
+  description: "Close an active review session and mark all unresolved annotations as deferred.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     sessionTitle: reqStr(),
     participantCount: reqInt(),
-    status: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,17 +482,17 @@ export const actionCloseReviewSession = defineCreateObjectAction({
   },
 });
 
-export const actionValidateKotobaEntry = defineCreateObjectAction({
-  objectType: objKotobaRegistryEntry,
-  apiName: "validate-kotoba-entry",
-  displayName: "Validate Kotoba Entry",
-  description: "Runs validation checks on a Kotoba registry entry and updates its validated status.",
+export const actionResolveBimAnnotation = defineCreateObjectAction({
+  objectType: objBimAnnotation,
+  apiName: "resolve-bim-annotation",
+  displayName: "Resolve BIM Annotation",
+  description: "Mark an annotation as resolved with a resolution note.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    kotobaClassName: reqStr(),
-    pdsRecordId: reqStr(),
-    registryVersion: reqStr(),
+    annotationText: reqStr(),
+    severityLevel: reqStr(),
+    elementRef: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +505,32 @@ export const actionTriggerWorkerDeploy = defineCreateObjectAction({
   objectType: objWorkerDeployment,
   apiName: "trigger-worker-deploy",
   displayName: "Trigger Worker Deploy",
-  description: "Initiates a new deployment of the appview Worker for a BIM project.",
+  description: "Initiate a new deployment of the BIM worker with the specified version.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workerName: reqStr(),
-    deploymentTarget: reqStr(),
-    buildStatus: reqStr(),
+    deploymentVersion: reqStr(),
+    wasmDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotobaEntry = defineCreateObjectAction({
+  objectType: objKotobaRegistryEntry,
+  apiName: "validate-kotoba-entry",
+  displayName: "Validate Kotoba Entry",
+  description: "Run Kotoba S-form validation against a registry entry and update its validated status.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    entryKey: reqStr(),
+    capabilityName: reqStr(),
+    schemaDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

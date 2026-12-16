@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeReviewSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    closedAt: {
+      displayName: 'ClosedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +34,6 @@ export namespace closeReviewSession {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endedAt: {
-      displayName: 'EndedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,11 +53,29 @@ export namespace closeReviewSession {
       nullable: false;
       type: 'string';
     };
+    isClosed: {
+      displayName: 'IsClosed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     participantCount: {
       displayName: 'ParticipantCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sessionTitle: {
       displayName: 'SessionTitle';
@@ -62,14 +86,8 @@ export namespace closeReviewSession {
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace closeReviewSession {
   };
 
   /**
-   * Closes an active review session and records the end timestamp.
+   * Close an active review session and mark all unresolved annotations as deferred.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,13 +121,17 @@ export namespace closeReviewSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isClosed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly participantCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionTitle: ActionParam.PrimitiveType<'string'>;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace closeReviewSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Closes an active review session and records the end timestamp.
+     * Close an active review session and mark all unresolved annotations as deferred.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeReviewSession.Params,
@@ -132,29 +156,32 @@ export namespace closeReviewSession {
 }
 
 /**
- * Closes an active review session and records the end timestamp.
+ * Close an active review session and mark all unresolved annotations as deferred.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [endedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isClosed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} participantCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sessionTitle
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeReviewSession extends ActionDefinition<closeReviewSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeReviewSession';
-    description: 'Closes an active review session and records the end timestamp.';
+    description: 'Close an active review session and mark all unresolved annotations as deferred.';
     displayName: 'Close Review Session';
     modifiedEntities: {
       ReviewSession: {

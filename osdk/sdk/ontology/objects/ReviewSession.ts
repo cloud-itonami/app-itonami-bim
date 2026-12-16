@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IfcRevision } from './IfcRevision.js';
+import type { BimAnnotation } from './BimAnnotation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace ReviewSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isClosed'
+    | 'ontologyVerificationState'
     | 'participantCount'
+    | 'repositoryAnchorId'
     | 'sessionTitle'
     | 'startedAt'
-    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reviewedRevisions: IfcRevision.ObjectSet;
+    readonly parentSession: $SingleLinkAccessor<BimAnnotation>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +62,6 @@ export namespace ReviewSession {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndedAt'
-     */
-    readonly endedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +83,27 @@ export namespace ReviewSession {
     /**
      *   property status: active
      *
+     *   display name: 'IsClosed'
+     */
+    readonly isClosed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ParticipantCount'
      */
     readonly participantCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,12 +116,6 @@ export namespace ReviewSession {
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Status'
-     */
-    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ReviewSession extends $ObjectTypeDefinition {
     strictProps: ReviewSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReviewSession';
-    description: 'A collaborative review session where stakeholders examine IFC revisions and annotations.';
+    description: 'A collaborative review session grouping annotations and participants for a BIM revision.';
     displayName: 'Review Session';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface ReviewSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewedRevisions: $ObjectMetadata.Link<IfcRevision, true>;
+      parentSession: $ObjectMetadata.Link<BimAnnotation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +203,6 @@ export interface ReviewSession extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndedAt'
-       */
-      endedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +224,27 @@ export interface ReviewSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsClosed'
+       */
+      isClosed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ParticipantCount'
        */
       participantCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,12 +257,6 @@ export interface ReviewSession extends $ObjectTypeDefinition {
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Status'
-       */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

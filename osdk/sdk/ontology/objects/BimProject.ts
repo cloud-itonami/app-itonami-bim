@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IfcRevision } from './IfcRevision.js';
 import type { WorkerDeployment } from './WorkerDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +20,25 @@ import type {
 
 export namespace BimProject {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didIdentifier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostDomain'
+    | 'ifcSchemaVersion'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'projectName'
+    | 'repositoryAnchorId'
+    | 'siteLocation'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployingWorker: $SingleLinkAccessor<WorkerDeployment>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deployments: WorkerDeployment.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly revisions: IfcRevision.ObjectSet;
   }
 
@@ -39,15 +46,15 @@ export namespace BimProject {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DidIdentifier'
+     *   display name: 'CreatedAt'
      */
-    readonly didIdentifier: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +82,9 @@ export namespace BimProject {
     /**
      *   property status: active
      *
-     *   display name: 'HostDomain'
+     *   display name: 'IfcSchemaVersion'
      */
-    readonly hostDomain: $PropType['string'] | undefined;
+    readonly ifcSchemaVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +94,27 @@ export namespace BimProject {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProjectName'
      */
     readonly projectName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SiteLocation'
+     */
+    readonly siteLocation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +157,7 @@ export interface BimProject extends $ObjectTypeDefinition {
     strictProps: BimProject.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BimProject';
-    description: 'A top-level building information modeling project managed in the Itonami platform.';
+    description: 'A building information modeling project tracked through its lifecycle from inception to handover.';
     displayName: 'BIM Project';
     icon: {
       type: 'blueprint';
@@ -141,13 +166,15 @@ export interface BimProject extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployingWorker: $ObjectMetadata.Link<WorkerDeployment, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deployments: $ObjectMetadata.Link<WorkerDeployment, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       revisions: $ObjectMetadata.Link<IfcRevision, true>;
     };
     pluralDisplayName: '';
@@ -157,15 +184,15 @@ export interface BimProject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DidIdentifier'
+       *   display name: 'CreatedAt'
        */
-      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +220,9 @@ export interface BimProject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostDomain'
+       *   display name: 'IfcSchemaVersion'
        */
-      hostDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      ifcSchemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +232,27 @@ export interface BimProject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProjectName'
        */
       projectName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SiteLocation'
+       */
+      siteLocation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

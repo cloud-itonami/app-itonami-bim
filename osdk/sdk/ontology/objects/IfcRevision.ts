@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BimProject } from './BimProject.js';
 import type { BimAnnotation } from './BimAnnotation.js';
-import type { ReviewSession } from './ReviewSession.js';
 import type { KotobaRegistryEntry } from './KotobaRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -20,14 +19,16 @@ import type {
 
 export namespace IfcRevision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'elementCount'
     | 'entityId'
     | 'executionMode'
     | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'ifcSchemaVersion'
-    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'revisionLabel'
     | 'updatedAt'
     | 'uploadedAt'
@@ -35,12 +36,17 @@ export namespace IfcRevision {
 
   export interface Links {
     readonly annotations: BimAnnotation.ObjectSet;
-    readonly kotobaEntry: $SingleLinkAccessor<KotobaRegistryEntry>;
     readonly parentProject: $SingleLinkAccessor<BimProject>;
-    readonly reviewSession: $SingleLinkAccessor<ReviewSession>;
+    readonly registryEntries: KotobaRegistryEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +59,12 @@ export namespace IfcRevision {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ElementCount'
+     */
+    readonly elementCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +92,15 @@ export namespace IfcRevision {
     /**
      *   property status: active
      *
-     *   display name: 'IfcSchemaVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ifcSchemaVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +155,7 @@ export interface IfcRevision extends $ObjectTypeDefinition {
     strictProps: IfcRevision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IfcRevision';
-    description: 'A specific revision of an IFC (Industry Foundation Classes) model file within a BIM project.';
+    description: 'A specific revision of an IFC model file associated with a BIM project.';
     displayName: 'IFC Revision';
     icon: {
       type: 'blueprint';
@@ -152,21 +164,26 @@ export interface IfcRevision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       annotations: $ObjectMetadata.Link<BimAnnotation, true>;
-      kotobaEntry: $ObjectMetadata.Link<KotobaRegistryEntry, false>;
       parentProject: $ObjectMetadata.Link<BimProject, false>;
-      reviewSession: $ObjectMetadata.Link<ReviewSession, false>;
+      registryEntries: $ObjectMetadata.Link<KotobaRegistryEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +196,12 @@ export interface IfcRevision extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ElementCount'
+       */
+      elementCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +229,15 @@ export interface IfcRevision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IfcSchemaVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      ifcSchemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'RepositoryAnchorId'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

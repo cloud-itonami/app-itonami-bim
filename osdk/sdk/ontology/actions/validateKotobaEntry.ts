@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateKotobaEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capabilityName: {
+      displayName: 'CapabilityName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -25,6 +37,12 @@ export namespace validateKotobaEntry {
     };
     entityId: {
       displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entryKey: {
+      displayName: 'EntryKey';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,16 +65,10 @@ export namespace validateKotobaEntry {
       nullable: true;
       type: 'boolean';
     };
-    kotobaClassName: {
-      displayName: 'KotobaClassName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    pdsRecordId: {
-      displayName: 'PdsRecordId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     registeredAt: {
@@ -65,8 +77,14 @@ export namespace validateKotobaEntry {
       nullable: true;
       type: 'timestamp';
     };
-    registryVersion: {
-      displayName: 'RegistryVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemaDigest: {
+      displayName: 'SchemaDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +104,20 @@ export namespace validateKotobaEntry {
   };
 
   /**
-   * Runs validation checks on a Kotoba registry entry and updates its validated status.
+   * Run Kotoba S-form validation against a registry entry and update its validated status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capabilityName: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly entryKey: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -101,13 +125,13 @@ export namespace validateKotobaEntry {
 
     readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly kotobaClassName: ActionParam.PrimitiveType<'string'>;
-
-    readonly pdsRecordId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly registryVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemaDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace validateKotobaEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs validation checks on a Kotoba registry entry and updates its validated status.
+     * Run Kotoba S-form validation against a registry entry and update its validated status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateKotobaEntry.Params,
@@ -132,29 +156,32 @@ export namespace validateKotobaEntry {
 }
 
 /**
- * Runs validation checks on a Kotoba registry entry and updates its validated status.
+ * Run Kotoba S-form validation against a registry entry and update its validated status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} capabilityName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} entryKey
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
- * @param {ActionParam.PrimitiveType<"string">} kotobaClassName
- * @param {ActionParam.PrimitiveType<"string">} pdsRecordId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"string">} registryVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} schemaDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateKotobaEntry extends ActionDefinition<validateKotobaEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateKotobaEntry';
-    description: 'Runs validation checks on a Kotoba registry entry and updates its validated status.';
+    description: 'Run Kotoba S-form validation against a registry entry and update its validated status.';
     displayName: 'Validate Kotoba Entry';
     modifiedEntities: {
       KotobaRegistryEntry: {
