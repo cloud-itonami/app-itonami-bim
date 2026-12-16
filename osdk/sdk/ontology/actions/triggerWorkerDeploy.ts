@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerWorkerDeploy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildStatus: {
-      displayName: 'BuildStatus';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,8 +29,8 @@ export namespace triggerWorkerDeploy {
       nullable: true;
       type: 'timestamp';
     };
-    deploymentTarget: {
-      displayName: 'DeploymentTarget';
+    deploymentVersion: {
+      displayName: 'DeploymentVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,6 +59,24 @@ export namespace triggerWorkerDeploy {
       nullable: false;
       type: 'string';
     };
+    isHealthy: {
+      displayName: 'IsHealthy';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -71,11 +89,11 @@ export namespace triggerWorkerDeploy {
       nullable: false;
       type: 'string';
     };
-    wasmCompiled: {
-      displayName: 'WasmCompiled';
+    wasmDigest: {
+      displayName: 'WasmDigest';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'string';
     };
     workerName: {
       displayName: 'WorkerName';
@@ -86,16 +104,16 @@ export namespace triggerWorkerDeploy {
   };
 
   /**
-   * Initiates a new deployment of the appview Worker for a BIM project.
+   * Initiate a new deployment of the BIM worker with the specified version.
    */
   export interface Params {
-    readonly buildStatus: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly deploymentTarget: ActionParam.PrimitiveType<'string'>;
+    readonly deploymentVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,11 +123,17 @@ export namespace triggerWorkerDeploy {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly wasmCompiled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly wasmDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +141,7 @@ export namespace triggerWorkerDeploy {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new deployment of the appview Worker for a BIM project.
+     * Initiate a new deployment of the BIM worker with the specified version.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerWorkerDeploy.Params,
@@ -132,29 +156,32 @@ export namespace triggerWorkerDeploy {
 }
 
 /**
- * Initiates a new deployment of the appview Worker for a BIM project.
+ * Initiate a new deployment of the BIM worker with the specified version.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} buildStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
- * @param {ActionParam.PrimitiveType<"string">} deploymentTarget
+ * @param {ActionParam.PrimitiveType<"string">} deploymentVersion
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"boolean">} [wasmCompiled]
+ * @param {ActionParam.PrimitiveType<"string">} wasmDigest
  * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface triggerWorkerDeploy extends ActionDefinition<triggerWorkerDeploy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerWorkerDeploy';
-    description: 'Initiates a new deployment of the appview Worker for a BIM project.';
+    description: 'Initiate a new deployment of the BIM worker with the specified version.';
     displayName: 'Trigger Worker Deploy';
     modifiedEntities: {
       WorkerDeployment: {

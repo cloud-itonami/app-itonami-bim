@@ -17,30 +17,33 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
-    | 'buildStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deployedAt'
-    | 'deploymentTarget'
+    | 'deploymentVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isHealthy'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'wasmCompiled'
+    | 'wasmDigest'
     | 'workerName';
 
   export interface Links {
-    readonly servedProjects: BimProject.ObjectSet;
+    readonly parentProject: $SingleLinkAccessor<BimProject>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +59,9 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentTarget'
+     *   display name: 'DeploymentVersion'
      */
-    readonly deploymentTarget: $PropType['string'] | undefined;
+    readonly deploymentVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,6 +89,24 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
+     *   display name: 'IsHealthy'
+     */
+    readonly isHealthy: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -98,9 +119,9 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'WasmCompiled'
+     *   display name: 'WasmDigest'
      */
-    readonly wasmCompiled: $PropType['boolean'] | undefined;
+    readonly wasmDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerDeployment';
-    description: 'A deployment record for the appview Worker that serves BIM viewer and exporter services.';
+    description: 'A deployment record for a Cloudflare Worker serving BIM application endpoints.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedProjects: $ObjectMetadata.Link<BimProject, true>;
+      parentProject: $ObjectMetadata.Link<BimProject, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +200,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentTarget'
+       *   display name: 'DeploymentVersion'
        */
-      deploymentTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      deploymentVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,6 +230,24 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsHealthy'
+       */
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -221,9 +260,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WasmCompiled'
+       *   display name: 'WasmDigest'
        */
-      wasmCompiled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      wasmDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

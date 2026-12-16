@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IfcRevision } from './IfcRevision.js';
+import type { ReviewSession } from './ReviewSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +19,23 @@ import type {
 export namespace BimAnnotation {
   export type PropertyKeys =
     | 'annotationText'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdBy'
     | 'egressPermitted'
     | 'elementRef'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'severityLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly parentRevision: $SingleLinkAccessor<IfcRevision>;
+    readonly sessionAnnotations: ReviewSession.ObjectSet;
   }
 
   export interface Props {
@@ -44,15 +48,15 @@ export namespace BimAnnotation {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreatedBy'
+     *   display name: 'CreatedAt'
      */
-    readonly createdBy: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +96,21 @@ export namespace BimAnnotation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SeverityLevel'
      */
-    readonly severityLevel: $PropType['integer'] | undefined;
+    readonly severityLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface BimAnnotation extends $ObjectTypeDefinition {
     strictProps: BimAnnotation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BimAnnotation';
-    description: 'An annotation or mark-up attached to a specific IFC revision for review purposes.';
+    description: 'A review annotation placed on a specific IFC element or revision for coordination feedback.';
     displayName: 'BIM Annotation';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface BimAnnotation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentRevision: $ObjectMetadata.Link<IfcRevision, false>;
+      sessionAnnotations: $ObjectMetadata.Link<ReviewSession, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +184,15 @@ export interface BimAnnotation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreatedBy'
+       *   display name: 'CreatedAt'
        */
-      createdBy: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +232,21 @@ export interface BimAnnotation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SeverityLevel'
        */
-      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      severityLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

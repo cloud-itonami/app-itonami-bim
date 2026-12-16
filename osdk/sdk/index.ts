@@ -13,8 +13,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BimAnnotation,
   BimProject,
+  RepositoryAnchor,
   IfcRevision,
   KotobaRegistryEntry,
+  SekaiShushuDomain,
   ReviewSession,
   WorkerDeployment,
 } from './ontology/objects.js';

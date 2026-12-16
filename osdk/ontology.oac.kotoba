@@ -6,59 +6,67 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-bim")
   (:iri-base "https://itonami.cloud/ns/bim-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :bim-registry/BimProject
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/projectName :bim-registry/didIdentifier :bim-registry/hostDomain :bim-registry/isActive])
-    (:invariant "A BimProjectSForm must declare exactly one didIdentifier and one hostDomain; both must be non-empty strings.")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/projectName :bim-registry/siteLocation :bim-registry/ifcSchemaVersion :bim-registry/isActive])
+    (:invariant "A project cannot have active revisions once isActive is set to false.")
+    (:meaning "governs the state transitions of a BIM project from registration through active review to archival"))
 
   (class :bim-registry/IfcRevision
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/revisionLabel :bim-registry/ifcSchemaVersion :bim-registry/fileSizeBytes :bim-registry/isApproved :bim-registry/uploadedAt])
-    (:invariant "An IfcRevisionSForm must have a valid ifcSchemaVersion matching one of IFC2x3, IFC4, or IFC4x3; fileSizeBytes must be positive.")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/revisionLabel :bim-registry/fileSizeBytes :bim-registry/elementCount :bim-registry/uploadedAt])
+    (:invariant "validationDigest must be non-empty and match the stored artifact hash before approval.")
+    (:meaning "ensures that each IFC revision is bound to a validated digest before approval"))
 
   (class :bim-registry/BimAnnotation
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/annotationText :bim-registry/severityLevel :bim-registry/elementRef :bim-registry/isResolved :bim-registry/createdBy])
-    (:invariant "A BimAnnotationSForm must have severityLevel in range [1,3] and a non-empty elementRef linking to a valid BIM element.")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/annotationText :bim-registry/severityLevel :bim-registry/elementRef :bim-registry/isResolved])
+    (:invariant "A ReviewSession cannot be closed while any linked BimAnnotation has isResolved equal to false.")
+    (:meaning "enforces that annotations are resolved or deferred before a review session can be closed"))
 
   (class :bim-registry/ReviewSession
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/sessionTitle :bim-registry/participantCount :bim-registry/status :bim-registry/startedAt :bim-registry/endedAt])
-    (:invariant "A ReviewSessionSForm must have participantCount >= 1 and status in {open, in-progress, closed}; endedAt must be null when status is open.")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/sessionTitle :bim-registry/participantCount :bim-registry/startedAt :bim-registry/closedAt :bim-registry/isClosed])
+    (:invariant "A KotobaRegistryEntry must have isValidated set to true before it can be referenced by a WorkerDeployment.")
+    (:meaning "gates Kotoba registry entries through validation before they become available for capability extension"))
 
   (class :bim-registry/KotobaRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/kotobaClassName :bim-registry/pdsRecordId :bim-registry/registryVersion :bim-registry/isValidated :bim-registry/registeredAt])
-    (:invariant "A KotobaRegistryEntrySForm must have a valid pdsRecordId matching the AT Protocol record format and isValidated must be false until validati")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/entryKey :bim-registry/capabilityName :bim-registry/schemaDigest :bim-registry/registeredAt :bim-registry/isValidated])
+    (:invariant "A BimProject cannot have more than one WorkerDeployment with isHealthy set to true at any time.")
+    (:meaning "ensures that only healthy deployments serve traffic for a BIM project"))
 
   (class :bim-registry/WorkerDeployment
     (:extends [:kotoba/Resource])
-    (:implements [:bim-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :bim-registry/entityId)
-    (:required [:bim-registry/entityId :bim-registry/workerName :bim-registry/deploymentTarget :bim-registry/buildStatus :bim-registry/wasmCompiled :bim-registry/deployedAt])
-    (:invariant "A WorkerDeploymentSForm must have buildStatus in {success, failure, pending}; wasmCompiled must be true only when buildStatus is success.")
-    (:meaning "governs"))
+    (:required [:bim-registry/entityId :bim-registry/workerName :bim-registry/deploymentVersion :bim-registry/wasmDigest :bim-registry/deployedAt :bim-registry/isHealthy])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A deployment record for a Cloudflare Worker serving BIM application endpoints."))
 
-  (relation :bim-registry/projectContainsRevision
+  (relation :bim-registry/projectHasRevision
     (:from :bim-registry/BimProject)
     (:to :bim-registry/IfcRevision)
     (:foreign-key :bim-registry/entityId))
@@ -68,49 +76,61 @@
     (:to :bim-registry/BimAnnotation)
     (:foreign-key :bim-registry/entityId))
 
-  (relation :bim-registry/reviewSessionReviewsRevision
-    (:from :bim-registry/ReviewSession)
-    (:to :bim-registry/IfcRevision)
+  (relation :bim-registry/annotationInSession
+    (:from :bim-registry/BimAnnotation)
+    (:to :bim-registry/ReviewSession)
     (:foreign-key :bim-registry/entityId))
 
-  (relation :bim-registry/kotobaEntryRegistersRevision
-    (:from :bim-registry/KotobaRegistryEntry)
-    (:to :bim-registry/IfcRevision)
+  (relation :bim-registry/revisionHasRegistryEntry
+    (:from :bim-registry/IfcRevision)
+    (:to :bim-registry/KotobaRegistryEntry)
     (:foreign-key :bim-registry/entityId))
 
-  (relation :bim-registry/workerDeploymentServesProject
-    (:from :bim-registry/WorkerDeployment)
-    (:to :bim-registry/BimProject)
+  (relation :bim-registry/projectHasDeployment
+    (:from :bim-registry/BimProject)
+    (:to :bim-registry/WorkerDeployment)
     (:foreign-key :bim-registry/entityId))
+
+  (cross-relation :bim-registry/bimRegistryToRepositoryAnchor
+    (:from :bim-registry/BimProject)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :bim-registry/repositoryAnchorId))
+
+  (cross-relation :bim-registry/bimRegistryToCanonicalParent
+    (:from :bim-registry/BimProject)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :bim-registry/canonicalTargetId))
 
   (action :bim-registry/approve-ifc-revision
     (:target :bim-registry/IfcRevision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an IFC revision as approved after review completion."))
-
-  (action :bim-registry/resolve-bim-annotation
-    (:target :bim-registry/BimAnnotation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks an annotation as resolved after the issue has been addressed."))
+    (:meaning "Approve a revision for downstream use after validation digest matches."))
 
   (action :bim-registry/close-review-session
     (:target :bim-registry/ReviewSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Closes an active review session and records the end timestamp."))
+    (:meaning "Close an active review session and mark all unresolved annotations as deferred."))
 
-  (action :bim-registry/validate-kotoba-entry
-    (:target :bim-registry/KotobaRegistryEntry)
+  (action :bim-registry/resolve-bim-annotation
+    (:target :bim-registry/BimAnnotation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs validation checks on a Kotoba registry entry and updates its validated status."))
+    (:meaning "Mark an annotation as resolved with a resolution note."))
 
   (action :bim-registry/trigger-worker-deploy
     (:target :bim-registry/WorkerDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new deployment of the appview Worker for a BIM project."))
+    (:meaning "Initiate a new deployment of the BIM worker with the specified version."))
+
+  (action :bim-registry/validate-kotoba-entry
+    (:target :bim-registry/KotobaRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run Kotoba S-form validation against a registry entry and update its validated status."))
 
 )

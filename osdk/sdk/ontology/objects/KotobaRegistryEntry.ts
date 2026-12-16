@@ -17,24 +17,39 @@ import type {
 
 export namespace KotobaRegistryEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capabilityName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'entryKey'
     | 'executionMode'
     | 'governanceStatus'
     | 'isValidated'
-    | 'kotobaClassName'
-    | 'pdsRecordId'
+    | 'ontologyVerificationState'
     | 'registeredAt'
-    | 'registryVersion'
+    | 'repositoryAnchorId'
+    | 'schemaDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registeredRevisions: IfcRevision.ObjectSet;
+    readonly parentRevision: $SingleLinkAccessor<IfcRevision>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapabilityName'
+     */
+    readonly capabilityName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +71,12 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
+     *   display name: 'EntryKey'
+     */
+    readonly entryKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,15 +95,9 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'KotobaClassName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kotobaClassName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PdsRecordId'
-     */
-    readonly pdsRecordId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +107,15 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RegistryVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registryVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemaDigest'
+     */
+    readonly schemaDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistryEntry';
-    description: 'A registry entry linking a Kotoba S-form specification to a BIM artifact on AT PDS records.';
+    description: 'A Kotoba S-form registry entry mapping a capability or type to a governed artifact.';
     displayName: 'Kotoba Registry Entry';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registeredRevisions: $ObjectMetadata.Link<IfcRevision, true>;
+      parentRevision: $ObjectMetadata.Link<IfcRevision, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapabilityName'
+       */
+      capabilityName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +212,12 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntryKey'
+       */
+      entryKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,15 +236,9 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KotobaClassName'
+       *   display name: 'OntologyVerificationState'
        */
-      kotobaClassName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PdsRecordId'
-       */
-      pdsRecordId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +248,15 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistryVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      registryVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemaDigest'
+       */
+      schemaDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
